@@ -1,0 +1,23 @@
+# Gradle / Android build outputs
+.gradle/
+**/build/
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+.kotlin/
+
+# Native build outputs
+.externalNativeBuild/
+.cxx/
+
+# Local captures and OS files
+captures/
+.DS_Store
+Thumbs.db
+
+# Signing material must not be committed
+*.jks
+*.keystore
+keystore.properties

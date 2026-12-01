@@ -40,7 +40,7 @@ fun EmployeesScreen(viewModel: HotelViewModel) {
     var editingEmployee by remember { mutableStateOf<EmployeeEntity?>(null) }
     var formVisible by rememberSaveable { mutableStateOf(false) }
     val visibleEmployees = employees.filter {
-        it.fullName.contains(query, ignoreCase = true) || it.jobTitle.contains(query, ignoreCase = true)
+        it.fullName.containsSearchQuery(query) || it.jobTitle.containsSearchQuery(query)
     }
 
     Column(
@@ -48,12 +48,11 @@ fun EmployeesScreen(viewModel: HotelViewModel) {
         verticalArrangement = Arrangement.spacedBy(employeeSpacing),
     ) {
         Text(stringResource(R.string.employees_title), style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
+        SearchField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.employees_search)) },
-            singleLine = true,
+            label = stringResource(R.string.employees_search),
         )
         message?.let { Text(stringResource(hotelUiMessageResource(it))) }
         if (visibleEmployees.isEmpty()) {
@@ -117,7 +116,7 @@ private fun EmployeeFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (employee == null) R.string.employee_add_title else R.string.employee_edit_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(employeeSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(employeeSpacing)) {
                 OutlinedTextField(fullName, { fullName = it }, label = { Text(stringResource(R.string.employee_name)) }, singleLine = true)
                 OutlinedTextField(jobTitle, { jobTitle = it }, label = { Text(stringResource(R.string.employee_job_title)) }, singleLine = true)
             }

@@ -8,15 +8,10 @@
     <string name="hotel_room_type_unknown">Тип номера не найден</string>
 
     <string name="navigation_home">Обзор</string>
-    <string name="navigation_home_icon">⌂</string>
     <string name="navigation_rooms">Номера</string>
-    <string name="navigation_rooms_icon">Н</string>
     <string name="navigation_guests">Гости</string>
-    <string name="navigation_guests_icon">Г</string>
     <string name="navigation_bookings">Брони</string>
-    <string name="navigation_bookings_icon">Б</string>
     <string name="navigation_more">Ещё</string>
-    <string name="navigation_more_icon">⋯</string>
 
     <string name="dashboard_title">Обзор гостиницы</string>
     <string name="dashboard_date">Сегодня: %1$s</string>
@@ -38,14 +33,21 @@
     <string name="rooms_title">Номера гостиницы</string>
     <string name="rooms_count">Всего номеров: %1$d</string>
     <string name="rooms_search">Поиск по номеру или типу</string>
-    <string name="rooms_empty">Номера не найдены</string>
+    <string name="rooms_empty">Номера не найдены. Ищите по номеру (например, 102) или типу («Стандарт»).</string>
+    <string name="search_clear">Очистить поиск</string>
+    <string name="selector_choose_guest">Выберите гостя</string>
+    <string name="selector_choose_room">Выберите свободный номер</string>
+    <string name="selector_choose_service">Выберите услугу</string>
+    <string name="selector_choose_type">Выберите тип номера</string>
+    <string name="selector_choose_status">Выберите состояние</string>
+    <string name="selector_choose_item">Выберите вариант</string>
     <string name="rooms_filter_all">Все статусы</string>
     <string name="room_add">Добавить номер</string>
     <string name="room_add_title">Новый номер</string>
     <string name="room_edit_title">Изменить номер</string>
     <string name="room_number">Номер комнаты</string>
     <string name="room_floor">Этаж</string>
-    <string name="room_technical_status">Технический статус</string>
+    <string name="room_technical_status">Состояние номера</string>
     <string name="room_status_ready">Готов к заселению</string>
     <string name="room_status_maintenance">На обслуживании</string>
     <string name="room_status_closed">Закрыт</string>
@@ -56,7 +58,7 @@
     <string name="room_type_add">Добавить тип</string>
     <string name="room_type_edit">Изменить тип номера</string>
     <string name="room_type_name">Название типа</string>
-    <string name="room_type_select">Выбери тип номера</string>
+    <string name="room_type_select">Тип номера</string>
     <string name="room_type_capacity">Вместимость: %1$d</string>
     <string name="room_type_capacity_label">Вместимость, человек</string>
     <string name="room_type_rate">Цена за ночь, руб.</string>
@@ -94,8 +96,8 @@
     <string name="booking_check_in_date">Дата заезда</string>
     <string name="booking_check_out_date">Дата выезда</string>
     <string name="booking_date_format_hint">Укажи даты в формате ГГГГ-ММ-ДД</string>
-    <string name="booking_select_guest">Выбери гостя</string>
-    <string name="booking_select_room">Выбери свободный номер</string>
+    <string name="booking_select_guest">Гость</string>
+    <string name="booking_select_room">Свободный номер</string>
     <string name="booking_no_rooms">На эти даты свободных номеров нет</string>
     <string name="booking_status_requested">Ожидает подтверждения</string>
     <string name="booking_status_confirmed">Подтверждено</string>
@@ -148,7 +150,7 @@
     <string name="service_unknown">Услуга не найдена</string>
     <string name="service_order_add">Добавить услугу к брони</string>
     <string name="service_order_add_title">Заказ гостиничной услуги</string>
-    <string name="service_select">Выбери услугу</string>
+    <string name="service_select">Услуга</string>
     <string name="service_quantity">Количество</string>
     <string name="service_order_total">Стоимость: %1$s</string>
     <string name="service_mark_completed">Отметить выполненной</string>

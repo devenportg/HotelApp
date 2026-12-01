@@ -1,23 +1,20 @@
 package com.example.hotelapp.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -74,7 +71,8 @@ fun BookingsScreen(viewModel: HotelViewModel) {
     val filteredBookings = bookings.filter { booking ->
         val guestName = guestsById[booking.guestId]?.fullName.orEmpty()
         val roomNumber = roomsById[booking.roomId]?.roomNumber.orEmpty()
-        guestName.contains(query, ignoreCase = true) || roomNumber.contains(query, ignoreCase = true)
+        guestName.containsSearchQuery(query) ||
+            roomNumber.containsSearchQuery(normalizeRoomSearchQuery(query))
     }
 
     Column(
@@ -87,12 +85,11 @@ fun BookingsScreen(viewModel: HotelViewModel) {
             text = stringResource(R.string.bookings_title),
             style = MaterialTheme.typography.headlineMedium,
         )
-        OutlinedTextField(
+        SearchField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.bookings_search)) },
-            singleLine = true,
+            label = stringResource(R.string.bookings_search),
         )
         message?.let { currentMessage ->
             Text(text = stringResource(hotelUiMessageResource(currentMessage)))
@@ -422,7 +419,7 @@ private fun PaymentFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.payment_add_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(bookingButtonSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(bookingButtonSpacing)) {
                 OutlinedTextField(
                     amountText,
                     { amountText = it },
@@ -448,24 +445,14 @@ private fun PaymentFormDialog(
 
 @Composable
 private fun PaymentMethodSelector(method: PaymentMethod, onSelect: (PaymentMethod) -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
-        OutlinedTextField(
-            value = stringResource(paymentMethodResource(method)),
-            onValueChange = {},
-            readOnly = true,
-            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
-            label = { Text(stringResource(R.string.payment_method)) },
-        )
-        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            PaymentMethod.entries.forEach { value ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(paymentMethodResource(value))) },
-                    onClick = { onSelect(value); expanded = false },
-                )
-            }
-        }
-    }
+    val options = PaymentMethod.entries.map { value -> value to stringResource(paymentMethodResource(value)) }
+    SelectionField(
+        label = stringResource(R.string.payment_method),
+        selectedValue = stringResource(paymentMethodResource(method)),
+        placeholder = stringResource(R.string.selector_choose_item),
+        options = options,
+        onSelect = onSelect,
+    )
 }
 
 @Composable
@@ -483,7 +470,7 @@ private fun ServiceOrderFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.service_order_add_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(bookingButtonSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(bookingButtonSpacing)) {
                 if (services.isEmpty()) Text(stringResource(R.string.services_empty_active))
                 else ServiceSelector(services, serviceId) { serviceId = it }
                 OutlinedTextField(
@@ -519,25 +506,17 @@ private fun ServiceSelector(
     selectedId: Long?,
     onSelect: (Long) -> Unit,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val selected = services.firstOrNull { it.id == selectedId }
-    Box {
-        OutlinedTextField(
-            value = selected?.name.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
-            label = { Text(stringResource(R.string.service_select)) },
-        )
-        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            services.forEach { service ->
-                DropdownMenuItem(
-                    text = { Text("${service.name} — ${MoneyFormat.formatCents(service.priceCents)}") },
-                    onClick = { onSelect(service.id); expanded = false },
-                )
-            }
-        }
+    val options = services.map { service ->
+        service to "${service.name} — ${MoneyFormat.formatCents(service.priceCents)}"
     }
+    SelectionField(
+        label = stringResource(R.string.service_select),
+        selectedValue = selected?.name.orEmpty(),
+        placeholder = stringResource(R.string.selector_choose_service),
+        options = options,
+        onSelect = { onSelect(it.id) },
+    )
 }
 
 private fun paymentMethodResource(method: PaymentMethod): Int = when (method) {
@@ -584,7 +563,13 @@ private fun BookingFormDialog(
             }
             Text(text = stringResource(titleResource))
         },
-        text = { BookingFormFields(guests = guests, form = form, actions = actions) },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+            ) {
+                BookingFormFields(guests = guests, form = form, actions = actions)
+            }
+        },
         confirmButton = {
             BookingSubmitButton(
                 booking = booking,
@@ -643,31 +628,14 @@ private fun GuestSelector(
     selectedGuestId: Long?,
     onGuestSelected: (Long) -> Unit,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val selectedGuest = guests.firstOrNull { it.id == selectedGuestId }
-
-    Box {
-        OutlinedTextField(
-            value = selectedGuest?.fullName.orEmpty(),
-            onValueChange = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = true },
-            label = { Text(stringResource(R.string.booking_select_guest)) },
-            readOnly = true,
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            guests.forEach { guest ->
-                DropdownMenuItem(
-                    text = { Text(guest.fullName) },
-                    onClick = {
-                        onGuestSelected(guest.id)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
+    SelectionField(
+        label = stringResource(R.string.booking_select_guest),
+        selectedValue = selectedGuest?.fullName.orEmpty(),
+        placeholder = stringResource(R.string.selector_choose_guest),
+        options = guests.map { guest -> guest to guest.fullName },
+        onSelect = { onGuestSelected(it.id) },
+    )
 }
 
 @Composable
@@ -676,31 +644,20 @@ private fun RoomSelector(
     selectedRoomId: Long?,
     onRoomSelected: (Long) -> Unit,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val selectedRoom = rooms.firstOrNull { it.id == selectedRoomId }
-
-    Box {
-        OutlinedTextField(
-            value = selectedRoom?.roomNumber.orEmpty(),
-            onValueChange = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = true },
-            label = { Text(stringResource(R.string.booking_select_room)) },
-            readOnly = true,
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            rooms.forEach { room ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.hotel_room_number, room.roomNumber)) },
-                    onClick = {
-                        onRoomSelected(room.id)
-                        expanded = false
-                    },
-                )
-            }
-        }
+    val selectedRoomLabel = if (selectedRoom == null) {
+        ""
+    } else {
+        stringResource(R.string.hotel_room_number, selectedRoom.roomNumber)
     }
+    val options = rooms.map { room -> room to stringResource(R.string.hotel_room_number, room.roomNumber) }
+    SelectionField(
+        label = stringResource(R.string.booking_select_room),
+        selectedValue = selectedRoomLabel,
+        placeholder = stringResource(R.string.selector_choose_room),
+        options = options,
+        onSelect = { onRoomSelected(it.id) },
+    )
 }
 
 @Composable

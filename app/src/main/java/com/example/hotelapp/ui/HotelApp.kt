@@ -1,5 +1,6 @@
 package com.example.hotelapp.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,7 +26,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +66,7 @@ fun HotelApp(viewModel: HotelViewModel = viewModel()) {
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             HotelNavigationBar(
                 currentRoute = selectedTab,
@@ -105,36 +115,85 @@ private fun NavHostController.navigateToTopLevel(route: String) {
 }
 
 @Composable
+private fun NavigationGlyph(route: String, selected: Boolean) {
+    val color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Canvas(Modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (route) {
+            HOME_ROUTE -> {
+                val path =
+                    Path().apply {
+                    moveTo(w * .14f, h * .46f); lineTo(w * .5f, h * .16f); lineTo(w * .86f, h * .46f)
+                    moveTo(w * .25f, h * .42f); lineTo(w * .25f, h * .84f); lineTo(w * .75f, h * .84f); lineTo(w * .75f, h * .42f)
+                    moveTo(w * .44f, h * .84f); lineTo(w * .44f, h * .62f); lineTo(w * .56f, h * .62f); lineTo(w * .56f, h * .84f)
+                }
+                drawPath(path, color, style = stroke)
+            }
+            ROOMS_ROUTE -> {
+                drawRect(color, Offset(w * .22f, h * .15f), Size(w * .56f, h * .70f), style = stroke)
+                drawLine(color, Offset(w * .22f, h * .38f), Offset(w * .78f, h * .38f), stroke.width)
+                drawLine(color, Offset(w * .50f, h * .15f), Offset(w * .50f, h * .85f), stroke.width)
+                drawCircle(color, w * .025f, Offset(w * .68f, h * .58f))
+            }
+            GUESTS_ROUTE -> {
+                drawCircle(color, w * .14f, Offset(w * .5f, h * .30f), style = stroke)
+                val path = Path().apply {
+                    moveTo(w * .18f, h * .84f)
+                    cubicTo(w * .18f, h * .58f, w * .34f, h * .50f, w * .5f, h * .50f)
+                    cubicTo(w * .66f, h * .50f, w * .82f, h * .58f, w * .82f, h * .84f)
+                }
+                drawPath(path, color, style = stroke)
+            }
+            BOOKINGS_ROUTE -> {
+                drawRect(color, Offset(w * .18f, h * .22f), Size(w * .64f, h * .62f), style = stroke)
+                drawLine(color, Offset(w * .18f, h * .42f), Offset(w * .82f, h * .42f), stroke.width)
+                drawLine(color, Offset(w * .36f, h * .14f), Offset(w * .36f, h * .30f), stroke.width)
+                drawLine(color, Offset(w * .64f, h * .14f), Offset(w * .64f, h * .30f), stroke.width)
+                drawCircle(color, w * .035f, Offset(w * .38f, h * .58f))
+                drawCircle(color, w * .035f, Offset(w * .62f, h * .58f))
+            }
+            else -> {
+                drawCircle(color, w * .07f, Offset(w * .25f, h * .5f))
+                drawCircle(color, w * .07f, Offset(w * .5f, h * .5f))
+                drawCircle(color, w * .07f, Offset(w * .75f, h * .5f))
+            }
+        }
+    }
+}
+
+@Composable
 private fun HotelNavigationBar(currentRoute: String?, onNavigate: (String) -> Unit) {
     NavigationBar {
         NavigationBarItem(
             selected = currentRoute == HOME_ROUTE,
             onClick = { onNavigate(HOME_ROUTE) },
-            icon = { Text(stringResource(R.string.navigation_home_icon)) },
+            icon = { NavigationGlyph(HOME_ROUTE, currentRoute == HOME_ROUTE) },
             label = { Text(stringResource(R.string.navigation_home)) },
         )
         NavigationBarItem(
             selected = currentRoute == ROOMS_ROUTE,
             onClick = { onNavigate(ROOMS_ROUTE) },
-            icon = { Text(stringResource(R.string.navigation_rooms_icon)) },
+            icon = { NavigationGlyph(ROOMS_ROUTE, currentRoute == ROOMS_ROUTE) },
             label = { Text(stringResource(R.string.navigation_rooms)) },
         )
         NavigationBarItem(
             selected = currentRoute == GUESTS_ROUTE,
             onClick = { onNavigate(GUESTS_ROUTE) },
-            icon = { Text(stringResource(R.string.navigation_guests_icon)) },
+            icon = { NavigationGlyph(GUESTS_ROUTE, currentRoute == GUESTS_ROUTE) },
             label = { Text(stringResource(R.string.navigation_guests)) },
         )
         NavigationBarItem(
             selected = currentRoute == BOOKINGS_ROUTE,
             onClick = { onNavigate(BOOKINGS_ROUTE) },
-            icon = { Text(stringResource(R.string.navigation_bookings_icon)) },
+            icon = { NavigationGlyph(BOOKINGS_ROUTE, currentRoute == BOOKINGS_ROUTE) },
             label = { Text(stringResource(R.string.navigation_bookings)) },
         )
         NavigationBarItem(
             selected = currentRoute == MORE_ROUTE,
             onClick = { onNavigate(MORE_ROUTE) },
-            icon = { Text(stringResource(R.string.navigation_more_icon)) },
+            icon = { NavigationGlyph(MORE_ROUTE, currentRoute == MORE_ROUTE) },
             label = { Text(stringResource(R.string.navigation_more)) },
         )
     }
@@ -149,7 +208,7 @@ private fun GuestsScreen(viewModel: HotelViewModel) {
     var guestToDelete by remember { mutableStateOf<GuestEntity?>(null) }
     var isFormVisible by rememberSaveable { mutableStateOf(false) }
     val visibleGuests = guests.filter { guest ->
-        guest.fullName.contains(query, ignoreCase = true) || guest.phone.contains(query)
+        guest.fullName.containsSearchQuery(query) || guest.phone.contains(query.trim())
     }
 
     Column(
@@ -162,12 +221,11 @@ private fun GuestsScreen(viewModel: HotelViewModel) {
             text = stringResource(R.string.guests_title),
             style = MaterialTheme.typography.headlineMedium,
         )
-        OutlinedTextField(
+        SearchField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.guests_search_label)) },
-            singleLine = true,
+            label = stringResource(R.string.guests_search_label),
         )
         message?.let { currentMessage ->
             Text(text = stringResource(hotelUiMessageResource(currentMessage)))
@@ -292,7 +350,7 @@ private fun GuestFormDialog(
             )
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(dialogSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(dialogSpacing)) {
                 OutlinedTextField(
                     value = fullName,
                     onValueChange = { fullName = it },

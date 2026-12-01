@@ -40,19 +40,18 @@ fun ServicesScreen(viewModel: HotelViewModel) {
     var query by rememberSaveable { mutableStateOf(EMPTY_SERVICE_QUERY) }
     var editingService by remember { mutableStateOf<HotelServiceEntity?>(null) }
     var formVisible by rememberSaveable { mutableStateOf(false) }
-    val visibleServices = services.filter { it.name.contains(query, ignoreCase = true) }
+    val visibleServices = services.filter { it.name.containsSearchQuery(query) }
 
     Column(
         Modifier.fillMaxSize().padding(serviceScreenPadding),
         verticalArrangement = Arrangement.spacedBy(serviceSpacing),
     ) {
         Text(stringResource(R.string.services_title), style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
+        SearchField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.services_search)) },
-            singleLine = true,
+            label = stringResource(R.string.services_search),
         )
         message?.let { Text(stringResource(hotelUiMessageResource(it))) }
         if (visibleServices.isEmpty()) {
@@ -127,7 +126,7 @@ private fun ServiceFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (service == null) R.string.service_add_title else R.string.service_edit_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(serviceSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(serviceSpacing)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.service_name)) }, singleLine = true)
                 OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.service_description)) })
                 OutlinedTextField(priceText, { priceText = it }, label = { Text(stringResource(R.string.service_price_label)) }, singleLine = true)

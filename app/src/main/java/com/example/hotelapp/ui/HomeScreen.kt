@@ -7,15 +7,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,12 +70,12 @@ fun HomeScreen(
         Text(stringResource(R.string.dashboard_date, today))
         message?.let { Text(stringResource(hotelUiMessageResource(it))) }
         Row(horizontalArrangement = Arrangement.spacedBy(homeSpacing)) {
-            SummaryCard(stringResource(R.string.dashboard_rooms), "${rooms.size}", Modifier.weight(1f))
-            SummaryCard(stringResource(R.string.dashboard_occupied), "$occupiedNow", Modifier.weight(1f))
+            SummaryCard(stringResource(R.string.dashboard_rooms), "${rooms.size}", Modifier.weight(1f), MaterialTheme.colorScheme.primaryContainer)
+            SummaryCard(stringResource(R.string.dashboard_occupied), "$occupiedNow", Modifier.weight(1f), MaterialTheme.colorScheme.surface)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(homeSpacing)) {
-            SummaryCard(stringResource(R.string.dashboard_guests), "${guests.size}", Modifier.weight(1f))
-            SummaryCard(stringResource(R.string.dashboard_bookings), "${activeBookings.size}", Modifier.weight(1f))
+            SummaryCard(stringResource(R.string.dashboard_guests), "${guests.size}", Modifier.weight(1f), MaterialTheme.colorScheme.surface)
+            SummaryCard(stringResource(R.string.dashboard_bookings), "${activeBookings.size}", Modifier.weight(1f), MaterialTheme.colorScheme.secondaryContainer)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(homeSpacing)) {
             Button(onClick = onRooms, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.navigation_rooms)) }
@@ -100,8 +104,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun SummaryCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier) {
+private fun SummaryCard(title: String, value: String, modifier: Modifier = Modifier, containerColor: Color) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
         Column(Modifier.padding(homeSpacing), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = MaterialTheme.typography.labelLarge)
             Text(value, style = MaterialTheme.typography.headlineSmall)
@@ -128,7 +136,7 @@ private fun AppointmentRow(booking: BookingEntity, guest: String?, roomNumber: S
 @Composable
 fun MoreScreen(onServices: () -> Unit, onEmployees: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().padding(homePadding),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(homePadding),
         verticalArrangement = Arrangement.spacedBy(homeSpacing),
     ) {
         Text(stringResource(R.string.more_title), style = MaterialTheme.typography.headlineMedium)

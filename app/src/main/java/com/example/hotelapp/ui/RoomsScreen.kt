@@ -1,6 +1,5 @@
 package com.example.hotelapp.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,9 +53,10 @@ fun RoomsScreen(viewModel: HotelViewModel) {
     var editingRoomType by remember { mutableStateOf<RoomTypeEntity?>(null) }
     var roomTypeFormVisible by rememberSaveable { mutableStateOf(false) }
     val typesById = remember(roomTypes) { roomTypes.associateBy(RoomTypeEntity::id) }
+    val roomQuery = normalizeRoomSearchQuery(query)
     val filteredRooms = rooms.filter { room ->
-        (room.roomNumber.contains(query, ignoreCase = true) ||
-            typesById[room.roomTypeId]?.name?.contains(query, ignoreCase = true) == true) &&
+        (room.roomNumber.containsSearchQuery(roomQuery) ||
+            typesById[room.roomTypeId]?.name?.containsSearchQuery(roomQuery) == true) &&
             (statusFilter == null || room.technicalStatus == statusFilter)
     }
 
@@ -66,12 +66,11 @@ fun RoomsScreen(viewModel: HotelViewModel) {
     ) {
         Text(stringResource(R.string.rooms_title), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.rooms_count, rooms.size))
-        OutlinedTextField(
+        SearchField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.rooms_search)) },
-            singleLine = true,
+            label = stringResource(R.string.rooms_search),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(roomsSpacing)) {
             Box(modifier = Modifier.weight(1f)) {
@@ -184,7 +183,7 @@ private fun RoomFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (room == null) R.string.room_add_title else R.string.room_edit_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(roomsSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(roomsSpacing)) {
                 OutlinedTextField(number, { number = it }, label = { Text(stringResource(R.string.room_number)) }, singleLine = true)
                 OutlinedTextField(floorText, { floorText = it }, label = { Text(stringResource(R.string.room_floor)) }, singleLine = true)
                 RoomTypeSelector(roomTypes, typeId) { typeId = it }
@@ -211,37 +210,26 @@ private fun RoomFormDialog(
 
 @Composable
 private fun RoomTypeSelector(types: List<RoomTypeEntity>, selectedId: Long?, onSelect: (Long) -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
     val selected = types.firstOrNull { it.id == selectedId }
-    Box {
-        OutlinedTextField(
-            value = selected?.name.orEmpty(), onValueChange = {}, readOnly = true,
-            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
-            label = { Text(stringResource(R.string.room_type_select)) },
-        )
-        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            types.forEach { type ->
-                DropdownMenuItem(text = { Text(type.name) }, onClick = { onSelect(type.id); expanded = false })
-            }
-        }
-    }
+    SelectionField(
+        label = stringResource(R.string.room_type_select),
+        selectedValue = selected?.name.orEmpty(),
+        placeholder = stringResource(R.string.selector_choose_type),
+        options = types.map { type -> type to type.name },
+        onSelect = { onSelect(it.id) },
+    )
 }
 
 @Composable
 private fun RoomStatusSelector(status: RoomTechnicalStatus, onSelect: (RoomTechnicalStatus) -> Unit) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Box {
-        OutlinedTextField(
-            value = stringResource(roomStatusLabel(status)), onValueChange = {}, readOnly = true,
-            modifier = Modifier.fillMaxWidth().clickable { expanded = true },
-            label = { Text(stringResource(R.string.room_technical_status)) },
-        )
-        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            RoomTechnicalStatus.entries.forEach { value ->
-                DropdownMenuItem(text = { Text(stringResource(roomStatusLabel(value))) }, onClick = { onSelect(value); expanded = false })
-            }
-        }
-    }
+    val options = RoomTechnicalStatus.entries.map { value -> value to stringResource(roomStatusLabel(value)) }
+    SelectionField(
+        label = stringResource(R.string.room_technical_status),
+        selectedValue = stringResource(roomStatusLabel(status)),
+        placeholder = stringResource(R.string.selector_choose_status),
+        options = options,
+        onSelect = onSelect,
+    )
 }
 
 @Composable
@@ -255,7 +243,7 @@ private fun RoomTypesDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.room_types_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(roomsSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(roomsSpacing)) {
                 if (roomTypes.isEmpty()) Text(stringResource(R.string.room_types_empty))
                 roomTypes.forEach { type ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -288,7 +276,7 @@ private fun RoomTypeFormDialog(roomType: RoomTypeEntity?, onDismiss: () -> Unit,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (roomType == null) R.string.room_type_add else R.string.room_type_edit)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(roomsSpacing)) {
+            DialogScrollColumn(verticalArrangement = Arrangement.spacedBy(roomsSpacing)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.room_type_name)) }, singleLine = true)
                 OutlinedTextField(capacityText, { capacityText = it }, label = { Text(stringResource(R.string.room_type_capacity_label)) }, singleLine = true)
                 OutlinedTextField(rateText, { rateText = it }, label = { Text(stringResource(R.string.room_type_rate)) }, singleLine = true)
